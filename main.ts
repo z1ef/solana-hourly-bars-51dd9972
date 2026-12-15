@@ -30,9 +30,9 @@ const TAKE_PROFIT = 0.035;
 const STOP_LOSS = 0.045;
 const STOP_LOSS_CRASH = 0.03;
 const MR_MAX_HOLD = 48;
+const GROSS_MR = 0.85; // total mean-reversion exposure target, split across K_MR names
 const K_MR = 4;
-const GROSS_MR = 0.85;
-const VOL_POW = 0.3;
+const VOL_POW = 0.3; // mild inverse-volatility tilt on mean-reversion sizing
 // momentum sleeve
 const STRONG_MOM24 = 0.005;
 const STRONG_MOM48 = 0.005;
