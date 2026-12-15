@@ -100,10 +100,18 @@ function rsi(c: number[], i: number, lb: number): number | null {
   return 100 - 100 / (1 + g / l);
 }
 
-/** Order size in micro-USDC: volatility-scaled weight, capped by cash and the 24% cap. */
+// Sizing references: a single position never exceeds 24% of equity, volatility
+// is measured against a 0.8% hourly reference with a 0.4% floor, and at most
+// 98% of the cash on hand is committed to one order.
+const POSITION_CAP = 0.24;
+const VOL_REFERENCE = 0.008;
+const VOL_FLOOR = 0.004;
+const CASH_COMMIT = 0.98;
+
+/** Order size in USDC: volatility-scaled weight, capped by cash and the 24% cap. */
 function sizeMicro(equity: number, cash: number, v: number, gross: number, k: number, volPow: number, mult: number): number {
-  const w = Math.min(0.24, (gross / k) * (0.008 / Math.max(v, 0.004)) ** volPow);
-  return Math.min(equity * w, cash * 0.98) * mult;
+  const weight = Math.min(POSITION_CAP, (gross / k) * (VOL_REFERENCE / Math.max(v, VOL_FLOOR)) ** volPow);
+  return Math.min(equity * weight, cash * CASH_COMMIT) * mult;
 }
 
 await runBars({
